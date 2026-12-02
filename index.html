@@ -1225,8 +1225,8 @@ function updateStartBtn(){
 // Official exam pattern (Full Length Test)
 const EXAM_SPEC = {
   'MPPSC':{q:100,min:120,note:'MPPSC Prelims Paper-1 pattern'}, 'MPSFS':{q:100,min:120,note:'MPSFS Prelims pattern'},
-  'Police Constable':{q:100,min:120,note:'MP Police Constable pattern'}, 'ASI':{q:100,min:120,note:'MP SI/ASI Paper pattern'},
-  'Group 1':{q:200,min:180,note:'Section A + B (100+100)'}, 'Group 2':{q:200,min:180,note:'Section A + B (100+100)'}, 'Group 2B':{q:200,min:180,note:'Section A + B (100+100)'},
+  'Police Constable':{q:100,min:120,note:'MP Police Constable pattern'}, 'ASI':{q:100,min:120,note:'SI 2026 प्रारंभिक — 10 विषय'},
+  'Group 1':{q:100,min:90,note:'खंड अ (7 सामान्य विषय) • खंड ब पद का विषय — इस टेस्ट में नहीं'}, 'Group 2':{q:100,min:90,note:'खंड अ (7 सामान्य विषय) • खंड ब पद का विषय — इस टेस्ट में नहीं'}, 'Group 2B':{q:100,min:90,note:'खंड अ (7 सामान्य विषय) • खंड ब पद का विषय — इस टेस्ट में नहीं'},
   'Van Rakshak':{q:100,min:120,note:'वन रक्षक pattern'}, 'Jail Prahari':{q:100,min:120,note:'जेल प्रहरी pattern'}
 };
 const PYQ_MIN_PER_Q = 1.2; // 100 Q = 120 min
@@ -1252,7 +1252,7 @@ function updateSetupNote(){
   if(state.mode==='pyq'){ const n=paperQs(setup.paper).length; el.textContent= n? `${paperLabel(setup.paper)} • ${n} प्रश्न • ${Math.round(n*PYQ_MIN_PER_Q)} मिनट • मूल क्रम में` : ''; return; }
   const n=basePool().filter(diffOk).length;
   if(state.mode==='full'){ const sp=EXAM_SPEC[state.cur]||{q:100,min:120}; el.textContent=`${Math.min(sp.q,n)} प्रश्न • ${sp.min} मिनट • इस चयन में ${n} प्रश्न उपलब्ध`; return; }
-  el.textContent = `${setup.count} प्रश्न • ${setup.count} मिनट • इस चयन में ${n} प्रश्न उपलब्ध`+(patOf(state.cur)?Lx(` • ${exName(state.cur)} के पुराने पेपर में ज़्यादा पूछे गए टॉपिक व प्रश्न-प्रकार ज़्यादा आएँगे`,` • topics and question types asked more in ${exName(state.cur)} papers come more often`):'');
+  el.textContent = `${setup.count} प्रश्न • ${setup.count} मिनट • इस चयन में ${n} प्रश्न उपलब्ध`+(patFor(state.cur)?Lx(` • ${exName(state.cur)} के पुराने पेपर में ज़्यादा पूछे गए टॉपिक व प्रश्न-प्रकार ज़्यादा आएँगे`,` • topics and question types asked more in ${exName(state.cur)} papers come more often`):'');
 }
 // ===== PYQ papers: each paper = exam + year (+ shift), shown only under the exams it belongs to =====
 const PAPER_EN_RULES=[
@@ -1319,7 +1319,7 @@ function openSetup(mode, title){
   const show=(id,on)=>document.getElementById(id).style.display=on?'':'none';
   show('sec-year', mode==='pyq'); show('sec-diff', mode!=='pyq'); show('sec-count', mode==='topic'); show('sec-spec', mode==='full');
   if(mode==='pyq') initYearChips();
-  if(mode==='full'){ const sp=EXAM_SPEC[state.cur]||{q:100,min:120,note:''}; document.getElementById('sec-spec').textContent=`📋 Official pattern: ${sp.q} प्रश्न • ${sp.min} मिनट • ${sp.note}`+(patOf(state.cur)?'\n'+patNote(state.cur):''); document.getElementById('sec-spec').style.whiteSpace='pre-line'; }
+  if(mode==='full'){ const sp=EXAM_SPEC[state.cur]||{q:100,min:120,note:''}; document.getElementById('sec-spec').textContent=`📋 Official pattern: ${sp.q} प्रश्न • ${sp.min} मिनट • ${sp.note}`+(patFor(state.cur)?'\n'+patNote(state.cur):''); document.getElementById('sec-spec').style.whiteSpace='pre-line'; }
   initChips(); updateSetupNote(); go('setup');
 }
 function startTopicTest(){
@@ -1347,27 +1347,30 @@ function startAgain(){ if(state.mode==='pyq') launchPYQ(); else if(state.mode===
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 // Full Length Test: sections like the real paper (subjects -> number of questions)
 const GK=['hist','geo','polity','eco','mp','ca','gk'];
+// Full Length Test = official sections from Exam Info (rule books): which subjects and how many questions per section.
+// Inside a section the split among its subjects follows the old papers (pattern.json); no old papers -> equal split.
+const GKX=['hist','geo','polity','eco','mp','ca','gk','env'];
+const PART_A=GKX.concat(['hindi','eng','math','reason','sci','comp']);
 const FULL_MIX = {
-  'MPPSC':[[['hist'],15],[['mp'],17],[['geo'],10],[['polity'],12],[['eco'],10],[['sci'],12],[['env'],6],[['comp'],8],[['ca'],10]],
+  'MPPSC':[[['hist'],15],[['mp'],17],[['geo'],10],[['polity'],12],[['eco'],10],[['sci'],12],[['env'],6],[['comp'],8],[['ca'],10]],   // no official split: old-paper pattern is used instead (patQuota)
   'MPSFS':[[['hist'],15],[['mp'],17],[['geo'],10],[['polity'],12],[['eco'],10],[['sci'],12],[['env'],6],[['comp'],8],[['ca'],10]],
-  'Police Constable':[[GK,40],[['reason'],30],[['sci'],15],[['math'],15]],
-  'ASI':[[GK,40],[['reason'],20],[['math'],15],[['hindi'],15],[['eng'],10]],
-  'Group 1':[[GK,50],[['hindi'],25],[['eng'],25],[['math'],25],[['reason'],25],[['sci'],25],[['comp'],25]],
-  'Group 2':[[GK,50],[['hindi'],25],[['eng'],25],[['math'],25],[['reason'],25],[['sci'],25],[['comp'],25]],
-  'Group 2B':[[GK,50],[['hindi'],30],[['math'],30],[['reason'],30],[['sci'],30],[['comp'],30]],
-  'Van Rakshak':[[GK,30],[['sci','env'],15],[['math'],15],[['reason'],15],[['hindi'],15],[['eng'],10]],
-  'Jail Prahari':[[GK,30],[['sci'],15],[['math'],15],[['reason'],15],[['hindi'],15],[['eng'],10]]
+  'Police Constable':[[GKX,40],[['reason'],30],[['sci','math'],30]],                         // 40 GK+तार्किक ज्ञान • 30 बौद्धिक क्षमता • 30 विज्ञान+सरल गणित
+  'ASI':[[['hindi'],10],[['eng'],10],[['reason'],20],[['hist'],10],[['geo'],10],[['sci'],10],[['polity'],10],[['comp'],10],[['ca'],10]],   // SI 2026 prelims: 10 subjects (विश्लेषणात्मक + तर्कशक्ति = reason)
+  'Group 1':[[PART_A,100]], 'Group 2':[[PART_A,100]], 'Group 2B':[[PART_A,100]],            // Part A (7 general subjects) = 100; Part B is the post's own subject
+  'Van Rakshak':[[GKX.concat(['hindi','eng','math','sci']),100]],                            // GK, हिंदी, अंग्रेज़ी, गणित, विज्ञान = 100
+  'Jail Prahari':[[GKX.concat(['hindi','eng','math','sci']),100]]
 };
+const PAT_SRC={'Group 2B':'Group 1','Van Rakshak':'Jail Prahari'};   // exams without old papers borrow the nearest exam's pattern
 // Daily quiz weightage for exams that have no Full-test pattern above (from the general part of their old papers)
 const DAILY_MIX = {
   'Group 2 SG4':[[GK,25],[['math'],20],[['comp'],15],[['hindi'],15],[['eng'],10],[['sci'],8],[['reason'],7]],
   'Assistant Grade 3':[[GK,20],[['comp'],20],[['math'],20],[['hindi'],15],[['eng'],15],[['reason'],10]],
   'Home Guard':[[GK,30],[['hindi'],25],[['eng'],15],[['math'],10],[['reason'],10],[['sci'],10]]
 };
-function dailyMix(exam){ return FULL_MIX[exam] || DAILY_MIX[exam] || null; }
+function dailyMix(exam){ const m=FULL_MIX[exam]; if(m&&!patQuota(exam)) return expandMix(exam,m); return m || DAILY_MIX[exam] || null; }
 function fullMixList(exam,total){
   const mix=FULL_MIX[exam]; if(!mix) return null;
-  const p=patOf(exam); const out=[]; const used=new Set();
+  const p=patFor(exam); const out=[]; const used=new Set();
   mix.forEach(([subs,n])=>{
     if(p){ // share the section among its subjects as in old papers, topics/format by pattern
       const xs=subs.map(k=>({k,s:(p.sub[k]||0)+0.01,pool:subPool(k)})).filter(x=>x.pool.length); const S=xs.reduce((a,x)=>a+x.s,0);
@@ -1387,10 +1390,18 @@ function fullMixList(exam,total){
 // For each exam: recency-weighted share of subjects, and inside each subject the share of topics,
 // subtopics, question formats and difficulty — so Full Length and Topic tests look like the real paper.
 let EPAT=null;
+function patFor(ex){ return patOf(PAT_SRC[ex]||ex); }
 async function loadPattern(){ try{ const r=await fetch('pattern.json'); if(r.ok) EPAT=await r.json(); }catch(e){} }
 function patOf(ex){ return (EPAT&&ex&&EPAT[ex])||null; }
 // subject counts from old papers when they are recent (2022+) or the exam has no official mix in FULL_MIX
-function patQuota(ex){ const p=patOf(ex); return !!p && (p.y1>=2022 || !FULL_MIX[ex]); }
+function patQuota(ex){ return !!patOf(ex) && (!FULL_MIX[ex] || ex==='MPPSC' || ex==='MPSFS'); }   // official split exists for the others
+// a section of several subjects -> one entry per subject, counts by the old-paper share (largest remainder)
+function expandMix(ex,mix){ const p=patFor(ex); const out=[];
+  mix.forEach(([subs,n])=>{ if(subs.length===1){ out.push([subs,n]); return; }
+    const w=subs.map(k=>((p&&p.sub[k])||0)+0.01), S=w.reduce((a,b)=>a+b,0); const e=w.map(x=>x/S*n); const c=e.map(Math.floor); let left=n-c.reduce((a,b)=>a+b,0);
+    e.map((x,i)=>[x-c[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{ if(left>0){ c[i]++; left--; } });
+    subs.forEach((k,i)=>{ if(c[i]) out.push([[k],c[i]]); }); });
+  return out; }
 const FMT_RX=[['assert',/अभिकथन|कारण\s*\(R\)|Assertion/i],['match',/सुमेलित|सुमेल|मिलान|सूची[- ]?I|List[- ]?I|Match/i],
  ['order',/सही क्रम|कालानुक्रम|क्रम में|ascending|descending|chronolog|correct order|सही अनुक्रम/i],['stmt',/कथन|statement/i],
  ['neg',/सही नहीं|असत्य|गलत है|नहीं है\?|NOT|incorrect|not correct/],
@@ -1435,7 +1446,7 @@ function fullPatList(ex,total){
 }
 // Topic test: among the chosen subtopics, the ones asked more often in this exam come more often
 function patTopicList(ex,pool,count){
-  const p=patOf(ex); if(!p||!p.st) return null;
+  const p=patFor(ex); if(!p||!p.st) return null;
   const by={}; pool.forEach(q=>{ const k=q.sub+'|'+(q.st||''); (by[k]=by[k]||[]).push(q); });
   let keys=Object.keys(by); if(!keys.length) return null;
   const mx=Math.max(...keys.map(k=>p.st[k]||0)); if(!mx) return null;   // none of these was asked in this exam: plain random
@@ -1450,7 +1461,10 @@ function patTopicList(ex,pool,count){
   return out;
 }
 function patNote(ex){
-  const p=patOf(ex); if(!p) return '';
+  const p=patFor(ex); if(!p) return '';
+  if(FULL_MIX[ex]&&!patQuota(ex)){ const m=expandMix(ex,FULL_MIX[ex]); const multi=new Set(); FULL_MIX[ex].forEach(([ss])=>{ if(ss.length>1) ss.forEach(k=>multi.add(k)); }); const by={}; m.forEach(([[k],n])=>{ const g=(GKX.includes(k)&&multi.has(k))?'gk':k; by[g]=(by[g]||0)+n; });
+    const txt=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${k==='gk'?Lx('सामान्य ज्ञान','GK'):subName(k)} ${n}`).join(' • ');
+    return Lx(`📊 Exam Info के भाग + पुराने पेपर का बँटवारा — ${txt}`,`📊 Exam Info sections + old-paper split — ${txt}`); }
   const top=Object.entries(p.sub).filter(([k])=>!PYQ_ONLY_SUBS.has(k)).slice(0,5).map(([k,s])=>`${subName(k)} ${Math.round(s*100)}%`).join(' • ');
   return Lx(`📊 पिछले ${p.papers} पेपर (${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}) के पैटर्न पर — ${top}`,`📊 Based on ${p.papers} old papers (${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}) — ${top}`);
 }
