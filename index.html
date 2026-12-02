@@ -982,7 +982,7 @@ async function loadData(){
   // 2) single-file bank (older builds / web)
   if(!loaded){ try{ const r=await fetch('questions.json',{cache:'no-cache'}); if(r.ok){ const j=await r.json(); if(Array.isArray(j)&&j.length>QUESTIONS.length){ QUESTIONS=j; BANK_INFO={src:'single',files:1}; } } }catch(e){} }
   splitCancelled();
-  await loadCAIndex();
+  await Promise.all([loadCAIndex(), loadPattern()]);
   updateQCount();
 }
 window.DATA_READY=loadData();
@@ -1252,7 +1252,7 @@ function updateSetupNote(){
   if(state.mode==='pyq'){ const n=paperQs(setup.paper).length; el.textContent= n? `${paperLabel(setup.paper)} • ${n} प्रश्न • ${Math.round(n*PYQ_MIN_PER_Q)} मिनट • मूल क्रम में` : ''; return; }
   const n=basePool().filter(diffOk).length;
   if(state.mode==='full'){ const sp=EXAM_SPEC[state.cur]||{q:100,min:120}; el.textContent=`${Math.min(sp.q,n)} प्रश्न • ${sp.min} मिनट • इस चयन में ${n} प्रश्न उपलब्ध`; return; }
-  el.textContent = `${setup.count} प्रश्न • ${setup.count} मिनट • इस चयन में ${n} प्रश्न उपलब्ध`;
+  el.textContent = `${setup.count} प्रश्न • ${setup.count} मिनट • इस चयन में ${n} प्रश्न उपलब्ध`+(patOf(state.cur)?Lx(` • ${exName(state.cur)} के पुराने पेपर में ज़्यादा पूछे गए टॉपिक व प्रश्न-प्रकार ज़्यादा आएँगे`,` • topics and question types asked more in ${exName(state.cur)} papers come more often`):'');
 }
 // ===== PYQ papers: each paper = exam + year (+ shift), shown only under the exams it belongs to =====
 const PAPER_EN_RULES=[
@@ -1319,7 +1319,7 @@ function openSetup(mode, title){
   const show=(id,on)=>document.getElementById(id).style.display=on?'':'none';
   show('sec-year', mode==='pyq'); show('sec-diff', mode!=='pyq'); show('sec-count', mode==='topic'); show('sec-spec', mode==='full');
   if(mode==='pyq') initYearChips();
-  if(mode==='full'){ const sp=EXAM_SPEC[state.cur]||{q:100,min:120,note:''}; document.getElementById('sec-spec').textContent=`📋 Official pattern: ${sp.q} प्रश्न • ${sp.min} मिनट • ${sp.note}`; }
+  if(mode==='full'){ const sp=EXAM_SPEC[state.cur]||{q:100,min:120,note:''}; document.getElementById('sec-spec').textContent=`📋 Official pattern: ${sp.q} प्रश्न • ${sp.min} मिनट • ${sp.note}`+(patOf(state.cur)?'\n'+patNote(state.cur):''); document.getElementById('sec-spec').style.whiteSpace='pre-line'; }
   initChips(); updateSetupNote(); go('setup');
 }
 function startTopicTest(){
@@ -1367,8 +1367,15 @@ const DAILY_MIX = {
 function dailyMix(exam){ return FULL_MIX[exam] || DAILY_MIX[exam] || null; }
 function fullMixList(exam,total){
   const mix=FULL_MIX[exam]; if(!mix) return null;
-  const out=[];
+  const p=patOf(exam); const out=[]; const used=new Set();
   mix.forEach(([subs,n])=>{
+    if(p){ // share the section among its subjects as in old papers, topics/format by pattern
+      const xs=subs.map(k=>({k,s:(p.sub[k]||0)+0.01,pool:subPool(k)})).filter(x=>x.pool.length); const S=xs.reduce((a,x)=>a+x.s,0);
+      let left=n; xs.forEach(x=>{ const e=x.s/S*n; x.n=Math.floor(e); x.f=e-x.n; left-=x.n; }); xs.slice().sort((a,b)=>b.f-a.f).forEach(x=>{ if(left>0){ x.n++; left--; } });
+      let short=0; xs.forEach(x=>{ const g=patPickSub(p,x.k,x.n,x.pool,used); short+=x.n-g.length; out.push(...g); });
+      xs.slice().sort((a,b)=>b.s-a.s).forEach(x=>{ if(short>0){ const g=patPickSub(p,x.k,short,x.pool,used); short-=g.length; out.push(...g); } });
+      return;
+    }
     const by=subs.map(sb=>uniqQ(shuffle(QUESTIONS.filter(q=>q.sub===sb && !pyqOnly(q) && diffOk(q))))).filter(a=>a.length);
     // share n equally among the subjects of this section; leftovers from small subjects go to bigger ones
     let need=n, i=0, guard=0;
@@ -1376,13 +1383,85 @@ function fullMixList(exam,total){
   });
   return uniqQ(out).slice(0,total);
 }
+// ===== EXAM PATTERN FROM OLD PAPERS (pattern.json, made by tools/pattern.py) =====
+// For each exam: recency-weighted share of subjects, and inside each subject the share of topics,
+// subtopics, question formats and difficulty — so Full Length and Topic tests look like the real paper.
+let EPAT=null;
+async function loadPattern(){ try{ const r=await fetch('pattern.json'); if(r.ok) EPAT=await r.json(); }catch(e){} }
+function patOf(ex){ return (EPAT&&ex&&EPAT[ex])||null; }
+// subject counts from old papers when they are recent (2022+) or the exam has no official mix in FULL_MIX
+function patQuota(ex){ const p=patOf(ex); return !!p && (p.y1>=2022 || !FULL_MIX[ex]); }
+const FMT_RX=[['assert',/अभिकथन|कारण\s*\(R\)|Assertion/i],['match',/सुमेलित|सुमेल|मिलान|सूची[- ]?I|List[- ]?I|Match/i],
+ ['order',/सही क्रम|कालानुक्रम|क्रम में|ascending|descending|chronolog|correct order|सही अनुक्रम/i],['stmt',/कथन|statement/i],
+ ['neg',/सही नहीं|असत्य|गलत है|नहीं है\?|NOT|incorrect|not correct/],
+ ['num',/^\s*[\d₹(]|\d+\s*[%×x÷+\-=]\s*\d|ज्ञात कीजिए|मान क्या|find the|what is the value|औसत|लाभ|ब्याज|अनुपात|प्रतिशत/i]];
+function fmtOf(q){ if(q._f) return q._f; const t=(q.q||'')+' '+(q.qe||''); let f='one'; for(const [k,r] of FMT_RX){ if(r.test(t)){ f=k; break; } } try{ Object.defineProperty(q,'_f',{value:f,enumerable:false}); }catch(e){} return f; }
+function wPick(items,w){ let tot=0; const ws=items.map(x=>{ const v=Math.max(0,w(x)); tot+=v; return v; }); if(tot<=0) return Math.floor(Math.random()*items.length); let r=Math.random()*tot; for(let i=0;i<ws.length;i++){ r-=ws[i]; if(r<=0) return i; } return items.length-1; }
+// question weight inside a topic: closer to the exam's usual format and (when "सभी स्तर") difficulty
+function patQW(p,sub){ const F=(p.f&&p.f[sub])||null, D=(setup.diff==='all'&&p.d&&p.d[sub])||null;
+  return q=>(F?((F[fmtOf(q)]||0)+0.04):1)*(D?((D[Math.min(5,Math.max(1,q.d||3))-1]||0)+0.04):1); }
+// n questions of one subject: topics drawn by their share in old papers (85%) + a little of every topic (15%)
+function patPickSub(p,sub,n,cand,used){
+  const by={}; cand.forEach(q=>{ if(used.has(dkey(q))) return; (by[q.tp||'']=by[q.tp||'']||[]).push(q); });
+  let tps=Object.keys(by); if(!tps.length) return [];
+  const TW=(p.tp&&p.tp[sub])||{}; const known=tps.some(t=>TW[t]); const qw=patQW(p,sub); const out=[];
+  Object.keys(by).forEach(t=>{ by[t]=shuffle(by[t]); });
+  while(out.length<n && tps.length){
+    const k=tps.length; const ti=wPick(tps,t=>known?0.85*(TW[t]||0)+0.15/k:1); const t=tps[ti];
+    const L=by[t]; const win=L.slice(0,40); const qi=wPick(win,qw); const q=win[qi]; L.splice(qi,1);
+    if(!used.has(dkey(q))){ used.add(dkey(q)); out.push(q); }
+    if(!L.length) tps.splice(ti,1);
+  }
+  return out;
+}
+let _SUBC=null;
+function subPool(sub){
+  if(!_SUBC||_SUBC.n!==QUESTIONS.length){ _SUBC={n:QUESTIONS.length,m:{}}; QUESTIONS.forEach(q=>{ if(!q.opts||q.opts.length<2||pyqOnly(q)) return; (_SUBC.m[q.sub]=_SUBC.m[q.sub]||[]).push(q); }); }
+  return uniqQ((_SUBC.m[sub]||[]).filter(diffOk));
+}
+// Full Length from old-paper pattern: subject counts by largest remainder, then topic/format/difficulty mix inside
+function fullPatList(ex,total){
+  const p=patOf(ex); if(!p) return null;
+  const subs=Object.entries(p.sub).map(([k,s])=>({k,s,pool:subPool(k)})).filter(x=>x.pool.length);
+  const S=subs.reduce((a,x)=>a+x.s,0); if(!S) return null;
+  let left=total; subs.forEach(x=>{ const e=x.s/S*total; x.n=Math.floor(e); x.f=e-x.n; left-=x.n; });
+  subs.slice().sort((a,b)=>b.f-a.f).forEach(x=>{ if(left>0){ x.n++; left--; } });
+  const used=new Set(); let out=[]; let short=0;
+  subs.forEach(x=>{ const got=patPickSub(p,x.k,x.n,x.pool,used); short+=x.n-got.length; x.got=got; });
+  // a subject with too few questions: give its share to the biggest subjects
+  subs.slice().sort((a,b)=>b.s-a.s).forEach(x=>{ if(short>0){ const more=patPickSub(p,x.k,short,x.pool,used); short-=more.length; x.got=x.got.concat(more); } });
+  subs.sort((a,b)=>b.s-a.s).forEach(x=>{ out=out.concat(x.got); });   // grouped by subject like the real paper
+  return out.slice(0,total);
+}
+// Topic test: among the chosen subtopics, the ones asked more often in this exam come more often
+function patTopicList(ex,pool,count){
+  const p=patOf(ex); if(!p||!p.st) return null;
+  const by={}; pool.forEach(q=>{ const k=q.sub+'|'+(q.st||''); (by[k]=by[k]||[]).push(q); });
+  let keys=Object.keys(by); if(!keys.length) return null;
+  const mx=Math.max(...keys.map(k=>p.st[k]||0)); if(!mx) return null;   // none of these was asked in this exam: plain random
+  keys.forEach(k=>{ by[k]=shuffle(by[k]); });
+  const used=new Set(), out=[];
+  while(out.length<count && keys.length){
+    const ki=wPick(keys,k=>0.3+(p.st[k]||0)/mx); const k=keys[ki]; const L=by[k]; const win=L.slice(0,40);
+    const qi=wPick(win,patQW(p,k.split('|')[0])); const q=win[qi]; L.splice(qi,1);
+    if(!used.has(dkey(q))){ used.add(dkey(q)); out.push(q); }
+    if(!L.length) keys.splice(ki,1);
+  }
+  return out;
+}
+function patNote(ex){
+  const p=patOf(ex); if(!p) return '';
+  const top=Object.entries(p.sub).filter(([k])=>!PYQ_ONLY_SUBS.has(k)).slice(0,5).map(([k,s])=>`${subName(k)} ${Math.round(s*100)}%`).join(' • ');
+  return Lx(`📊 पिछले ${p.papers} पेपर (${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}) के पैटर्न पर — ${top}`,`📊 Based on ${p.papers} old papers (${p.y0===p.y1?p.y0:p.y0+'–'+p.y1}) — ${top}`);
+}
 function launchQuiz(count, minutes){
-  if(state.mode==='full'){ const l=fullMixList(state.cur,count); if(l && l.length>=Math.min(20,count)){ beginQuiz(l, minutes); return; } }
+  if(state.mode==='full'){ const l=patQuota(state.cur)?fullPatList(state.cur,count):(fullMixList(state.cur,count)||fullPatList(state.cur,count)); if(l && l.length>=Math.min(20,count)){ beginQuiz(l, minutes); return; } }
   let pool = basePool();
   const filtered = pool.filter(diffOk);
   if(filtered.length >= 5) pool = filtered; else if(setup.diff!=='all' && pool.length) toast('इस कठिनाई के कम प्रश्न हैं — सभी स्तर मिलाए गए');
   if(!pool.length){ toast('इस चयन में अभी प्रश्न नहीं हैं'); return; }
   pool = uniqQ(shuffle(pool));
+  if(state.mode==='topic'){ const l=patTopicList(state.cur,pool,Math.min(count,pool.length)); if(l && l.length){ beginQuiz(l, minutes); return; } }
   beginQuiz(pool.slice(0, Math.min(count, pool.length)), minutes);
 }
 
