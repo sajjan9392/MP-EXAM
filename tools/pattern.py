@@ -11,7 +11,10 @@ for f in sorted(glob.glob(os.path.join(R, 'q-*.json'))):
 try: Q += json.load(open(os.path.join(R, 'live', 'qpatch.json'), encoding='utf-8')).get('upd', [])
 except Exception: pass
 def paper(q): return q.get('paper') or (('MPPSC प्रारंभिक %s' % q['year']) if q.get('src') == 'MPPSC/MPSFS PYQ' and q.get('year') else None)
-def exams(q): return q.get('exams') or (['MPPSC', 'MPSFS'] if q.get('src') == 'MPPSC/MPSFS PYQ' else [])
+def exams(q):
+    l = q.get('exams') or (['MPPSC', 'MPSFS'] if q.get('src') == 'MPPSC/MPSFS PYQ' else [])
+    if 'ASI' in l and re.search(r'उप[- ]?निरीक्षक', q.get('paper') or ''): l = ['SI' if k == 'ASI' else k for k in l]   # SI paper -> SI (same as examsOf in the app)
+    return l
 # question format (same rules as fmtOf() in index.html)
 FMT = [('assert', r'अभिकथन|कारण\s*\(R\)|Assertion', re.I), ('match', r'सुमेलित|सुमेल|मिलान|सूची[- ]?I|List[- ]?I|Match', re.I),
        ('order', r'सही क्रम|कालानुक्रम|क्रम में|ascending|descending|chronolog|correct order|सही अनुक्रम', re.I),
