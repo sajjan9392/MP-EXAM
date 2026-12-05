@@ -1023,6 +1023,7 @@ function go(id){
   // opening Current Affairs: look for new news if the last check is older than 10 minutes
   if(id==='ca'){ try{ const l=+(localStorage.getItem('ps_live_t')||0); if(Date.now()-l>600000) liveCheck(true); }catch(e){} }
   if(id==='home'){ try{ homeWinner(); }catch(e){} }
+  anaScreen(id);
 }
 
 // ===== ICONS / EXAMS =====
@@ -1558,9 +1559,16 @@ function updateBmBtn(){
 }
 
 // ===== QUIZ ENGINE =====
+// ===== ANALYTICS (Firebase Analytics, app only): anonymous usage counts — no name, phone, answers or ad ID =====
+function anaP(){ try{ const C=window.Capacitor; if(!C||!C.isNativePlatform||!C.isNativePlatform()) return null; return (C.Plugins&&C.Plugins.FirebaseAnalytics)||(C.registerPlugin&&C.registerPlugin('FirebaseAnalytics')); }catch(e){ return null; } }
+function ana(name,params){ const P=anaP(); if(!P) return; try{ const o={}; Object.entries(params||{}).forEach(([k,v])=>{ if(v!=null&&v!=='') o[k]=typeof v==='number'?v:String(v).slice(0,90); }); P.logEvent({name,params:o}).catch(()=>{}); }catch(e){} }
+function anaScreen(id){ const P=anaP(); if(!P) return; try{ P.setCurrentScreen({screenName:id,screenClassOverride:id}).catch(()=>{}); }catch(e){} }
+function anaUser(){ const P=anaP(); if(!P) return; try{ const d=loadStorage(); const pr=(lbLocal().prof)||{};
+  [['exam',d.exam||''],['exams_n',String((d.exams||[]).length)],['district',pr.dist||''],['ui_lang',typeof UI_LANG!=='undefined'?UI_LANG:'hi']].forEach(([k,v])=>{ if(v) P.setUserProperty({key:k,value:String(v).slice(0,36)}).catch(()=>{}); }); }catch(e){} }
 function beginQuiz(list, minutes){
   state.qList = list;
   if(!state.qList.length){ toast('इस चयन में अभी प्रश्न नहीं हैं'); return; }
+  ana('quiz_start',{mode:state.mode,exam:state.cur,n:list.length});
   state.neg = (['topic','full','pyq'].includes(state.mode)) ? (parseFloat(setup.neg)||0) : (state.mode==='group'&&state.grp) ? (+state.grp.neg||0) : 0;
   state.curQ = 0; state.selOpt = -1; state.answered = false;
   state.answers = new Array(list.length);
@@ -1664,7 +1672,7 @@ function nextQ(){
 function confirmQuit(){
   const done=state.answers.filter(a=>a>=0).length;
   if(done) askDlg(`${done} प्रश्न हल हुए। Test अभी समाप्त करके Result देखें?`, finishQuiz, {ok:'समाप्त करें', no:'जारी रखें'});
-  else askDlg('Test छोड़ना चाहते हैं?', ()=>{ clearInterval(state.timerInt); goHome(); }, {ok:'छोड़ें', no:'जारी रखें'});
+  else askDlg('Test छोड़ना चाहते हैं?', ()=>{ ana('quiz_quit',{mode:state.mode,exam:state.cur}); clearInterval(state.timerInt); goHome(); }, {ok:'छोड़ें', no:'जारी रखें'});
 }
 
 // ===== TIMER =====
@@ -1691,6 +1699,7 @@ function finishQuiz(){
   const L=state.qList, nx=L.filter(NOANS).length, total=L.length-nx;
   let c=0,w=0,s=0; const wrongQ=[];
   L.forEach((q,i)=>{ if(NOANS(q)) return; const a=state.answers[i]; if(a>=0){ if(a===q.ans) c++; else { w++; wrongQ.push(q); } } else s++; });
+  ana('quiz_finish',{mode:state.mode,exam:state.cur,n:total,pct:total?Math.round(c/total*100):0,skipped:s});
   state.correct=c; state.wrong=w; state.skip=s; state.lastWrong=wrongQ;
   const pct = total?Math.round((c/total)*100):0;
   const net = c - w*state.neg;
@@ -2559,6 +2568,7 @@ function saveExamPick(){
   const d=loadStorage(); const old=dailyExam(d);
   d.exams=XP_SEL.slice(); d.dexam=XP_SEL[0]; if(!d.exam || !XP_SEL.includes(d.exam)) d.exam=XP_SEL[0];
   saveStorage(d);
+  ana('select_exam',{exam:d.dexam,n:XP_SEL.length}); anaUser();
   if(old && old!==d.dexam) toast(Lx('मुख्य परीक्षा: ','Main exam: ')+exNameL(d.dexam));
   if(XP_FIRST) goHome(); else goBack();
 }
@@ -3042,7 +3052,7 @@ async function gJoin(code){
     if(!me.exists){ const ms=await ref.collection('m').limit(GRP_MAX).get(); if(ms.size>=GRP_MAX){ toast(Lx('यह ग्रुप भर गया है (200 सदस्य)','This group is full (200 members)')); return; }
       await ref.collection('m').doc(uid).set({n:p.n.slice(0,30),dist:p.dist.slice(0,30),j:Date.now()}); }
     const g=gs.data(), o=gL(); if(!o.list.some(x=>x.c===code)) o.list.unshift({c:code,n:g.name,own:g.owner===uid}); gS(o);
-    toast(Lx('ग्रुप में जुड़ गए ✓','Joined the group ✓')); openGroup(code);
+    ana('group_join',{exam:g.exam}); toast(Lx('ग्रुप में जुड़ गए ✓','Joined the group ✓')); openGroup(code);
   }catch(e){ console.log('gjoin',e); toast(Lx('जुड़ नहीं सके — दोबारा कोशिश करें','Could not join — try again')); }
 }
 
@@ -3136,7 +3146,7 @@ async function gSubmitCreate(){
       if(ids.length<5){ toast(Lx('इस चयन में पर्याप्त प्रश्न नहीं','Not enough questions for this choice')); btn.disabled=false; return; }
       await db.collection('groups').doc(code).collection('t').doc('x'+at).set({no:no+1,at,ids,nq:ids.length,min:f.min,neg:f.neg,lbl:gTestLbl(cfg),by:uid,paper:f.paper||null});
     }
-    btn.disabled=false; toast(f.add?Lx('टेस्ट जुड़ गया ✓','Test added ✓'):Lx('ग्रुप बन गया ✓','Group created ✓'));
+    btn.disabled=false; ana(f.add?'group_test_add':'group_create',{exam:f.exam,type:f.type}); toast(f.add?Lx('टेस्ट जुड़ गया ✓','Test added ✓'):Lx('ग्रुप बन गया ✓','Group created ✓'));
     await openGroup(code, !f.add);
   }catch(e){ console.log('gcreate',e); btn.disabled=false; toast(Lx('नहीं बना — इंटरनेट जाँचें और दोबारा कोशिश करें','Failed — check internet and try again')); }
 }
@@ -3351,7 +3361,7 @@ function startRevision(){
   state.mode='revision'; state.cur=d.exam||'MP'; d.revDate=isoLocal(); saveStorage(d);
   beginQuiz(a.slice(0,10), 5);
 }
-(window.DATA_READY||Promise.resolve()).then(()=>{ setTimeout(()=>{ try{ siSplitAsk(); }catch(e){} if(navigator.onLine) gFlush(); gRemSchedule(); },5000); });
+(window.DATA_READY||Promise.resolve()).then(()=>{ setTimeout(()=>{ try{ anaUser(); }catch(e){} try{ siSplitAsk(); }catch(e){} if(navigator.onLine) gFlush(); gRemSchedule(); },5000); });
 window.addEventListener('online',()=>gFlush());
 
 </script>
