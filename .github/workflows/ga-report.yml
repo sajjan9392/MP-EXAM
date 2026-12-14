@@ -1,0 +1,26 @@
+# Pariksha Sarthi — रोज़ की Analytics रिपोर्ट (फ़ोटो) आपकी निजी Telegram चैट पर
+# Secrets: FCM_SERVICE_ACCOUNT (GA property में Viewer), TELEGRAM_BOT_TOKEN
+name: Analytics report
+on:
+  workflow_dispatch:
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Build and send report
+        env:
+          SA: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_ADMIN: ${{ vars.TG_ADMIN || '1064062172' }}
+          GA_PROPERTY: '569791289'
+        run: |
+          pip install -q google-auth requests playwright
+          python3 tools/ga_report.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ga-report, path: ga_report.png, if-no-files-found: ignore, retention-days: 14 }

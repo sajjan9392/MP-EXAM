@@ -21,7 +21,7 @@ jobs:
         env:
           SA: ${{ secrets.FCM_SERVICE_ACCOUNT }}
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TG_ADMIN: ${{ vars.TG_ADMIN }}
+          TG_ADMIN: ${{ vars.TG_ADMIN || '1064062172' }}
           DAYS: ${{ github.event.inputs.days }}
         run: |
           pip install -q google-auth requests
