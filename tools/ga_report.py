@@ -60,7 +60,7 @@ def fetch():
     t = rows(run({'dateRanges': [Y, P], 'dimensions': [{'name': 'eventName'}], 'metrics': [{'name': 'eventCount'}],
                   'dimensionFilter': {'filter': {'fieldName': 'eventName', 'inListFilter': {'values': EVS}}}}), 2)
     D['ev'] = {}
-    for d, m in t: D['ev'].setdefault(d[0], {})[d[1]] = m[0]
+    for d, m in t: D['ev'].setdefault(d[1], {})[d[0]] = m[0]
     flt = lambda n: {'filter': {'fieldName': 'eventName', 'stringFilter': {'value': n}}}
     for key, dim in (('mode', 'customEvent:mode'), ('exam', 'customEvent:exam')):
         t = rows(run({'dateRanges': [Y], 'dimensions': [{'name': dim}], 'metrics': [{'name': 'eventCount'}],
@@ -71,7 +71,7 @@ def fetch():
     D['mode_fin'] = {d[0]: m[0] for d, m in t}
     t = rows(run({'dateRanges': [Y], 'dimensions': [{'name': 'unifiedScreenName'}], 'metrics': [{'name': 'screenPageViews'}],
                   'orderBys': [{'metric': {'metricName': 'screenPageViews'}, 'desc': True}], 'limit': 8}), 1)
-    D['scr'] = [(d[0], m[0]) for d, m in t]
+    D['scr'] = [(d[0], m[0]) for d, m in t if d[0]]
     t = rows(run({'dateRanges': [Y], 'dimensions': [{'name': 'city'}], 'metrics': [{'name': 'activeUsers'}],
                   'orderBys': [{'metric': {'metricName': 'activeUsers'}, 'desc': True}], 'limit': 6}), 1)
     D['city'] = [(d[0], m[0]) for d, m in t]
