@@ -44,8 +44,9 @@ def rows(res, nd):
         out.append((d, m))
     return out
 
-Y = {'startDate': 'yesterday', 'endDate': 'yesterday', 'name': 'y'}
-P = {'startDate': '2daysAgo', 'endDate': '2daysAgo', 'name': 'p'}
+TODAY = os.environ.get('DAY') == 'today'
+Y = {'startDate': 'today' if TODAY else 'yesterday', 'endDate': 'today' if TODAY else 'yesterday', 'name': 'y'}
+P = {'startDate': 'yesterday' if TODAY else '2daysAgo', 'endDate': 'yesterday' if TODAY else '2daysAgo', 'name': 'p'}
 EVS = ['quiz_start', 'quiz_finish', 'quiz_quit', 'group_create', 'group_join', 'group_test_add', 'select_exam']
 
 def fetch():
@@ -53,7 +54,7 @@ def fetch():
     D = {}
     t = rows(run({'dateRanges': [Y, P], 'metrics': [{'name': n} for n in ('activeUsers', 'newUsers', 'sessions', 'userEngagementDuration')]}), 1)
     D['tot'] = {d[0]: m for d, m in t}
-    t = rows(run({'dateRanges': [{'startDate': '13daysAgo', 'endDate': 'yesterday'}], 'dimensions': [{'name': 'date'}],
+    t = rows(run({'dateRanges': [{'startDate': '12daysAgo' if TODAY else '13daysAgo', 'endDate': 'today' if TODAY else 'yesterday'}], 'dimensions': [{'name': 'date'}],
                   'metrics': [{'name': 'activeUsers'}, {'name': 'newUsers'}], 'orderBys': [{'dimension': {'dimensionName': 'date'}}]}), 1)
     D['days'] = [(d[0], m[0], m[1]) for d, m in t]
     t = rows(run({'dateRanges': [Y, P], 'dimensions': [{'name': 'eventName'}], 'metrics': [{'name': 'eventCount'}],
@@ -138,7 +139,7 @@ def chart(days):
 def render(D):
     font = lambda w: base64.b64encode(open(os.path.join(HERE, 'fonts', f'Mukta-{w}.ttf'), 'rb').read()).decode()
     ist = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=5.5)
-    yday = (ist - datetime.timedelta(days=1))
+    yday = ist if TODAY else (ist - datetime.timedelta(days=1))
     MON = ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर']
     DAY = ['सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार', 'रविवार']
     dstr = f'{DAY[yday.weekday()]}, {yday.day} {MON[yday.month - 1]} {yday.year}'
@@ -169,7 +170,7 @@ def render(D):
     body = f'''
 <header><div><div class="ey">परीक्षा सारथी • रोज़ की रिपोर्ट</div><h1>{dstr}</h1></div><div class="logo">PS</div></header>
 <section class="kpis">
- {kpi('सक्रिय छात्र', f(ty[0]), delta(ty[0], tp[0]), ' कल से')}
+ {kpi('सक्रिय छात्र', f(ty[0]), delta(ty[0], tp[0]), ' पिछले दिन से')}
  {kpi('नए छात्र', f(ty[1]), delta(ty[1], tp[1]))}
  {kpi('टेस्ट शुरू', f(st), delta(st, ep.get('quiz_start', 0)))}
  {kpi('टेस्ट पूरे', f(fi), f'<span class="d n">{comp:.0f}% पूरे हुए</span>')}
@@ -188,8 +189,8 @@ def render(D):
  <section class="card"><h2>ऐप में कहाँ समय गया <small>(स्क्रीन खुलने की संख्या)</small></h2>{bars(D['scr'], 'var(--c)', lambda k: SCREENS.get(k, k))}</section>
  <section class="card"><h2>शहर</h2>{bars(D['city'], 'var(--d)')}</section>
 </div>
-<section class="card tips"><h2>कल की मुख्य बातें</h2><ul>{''.join(f'<li>{t}</li>' for t in tips) or '<li>अभी पर्याप्त डेटा नहीं है</li>'}</ul></section>
-<footer>स्रोत: Google Analytics (Firebase) • {'⚠ नमूना — नकली आँकड़े' if MOCK else 'कल 12 बजे रात तक का डेटा'}</footer>'''
+<section class="card tips"><h2>{'आज' if TODAY else 'कल'} की मुख्य बातें</h2><ul>{''.join(f'<li>{t}</li>' for t in tips) or '<li>अभी पर्याप्त डेटा नहीं है</li>'}</ul></section>
+<footer>स्रोत: Google Analytics (Firebase) • {'⚠ नमूना — नकली आँकड़े' if MOCK else (f'आज {ist:%H:%M} बजे तक का डेटा (अधूरा दिन)' if TODAY else 'कल 12 बजे रात तक का डेटा')}</footer>'''
     css = f'''@font-face{{font-family:M;font-weight:700;src:url(data:font/ttf;base64,{font(700)})}}
 @font-face{{font-family:M;font-weight:800;src:url(data:font/ttf;base64,{font(800)})}}
 :root{{--bg:#f4f1ea;--card:#fff;--ink:#1d2a44;--mut:#6b7385;--line:#e7e2d6;--a:#1f3c88;--b:#c8962e;--c:#2f7d6b;--d:#a2496b;--up:#1e8a4c;--dn:#c0392b}}
@@ -229,7 +230,7 @@ if __name__ == '__main__':
     D = mock() if MOCK else fetch()
     page, tips, dstr, ty, st, fi = render(D)
     shot(page, OUT)
-    print('saved', OUT)
+    print('saved', OUT); print('DATA', json.dumps(D, ensure_ascii=False))
     if MOCK or not TOKEN: sys.exit(0)
     cap = f'📊 <b>परीक्षा सारथी • {dstr}</b>\n👥 सक्रिय {f(ty[0])} • 🆕 नए {f(ty[1])}\n📝 टेस्ट शुरू {f(st)} • ✅ पूरे {f(fi)}'
     with open(OUT, 'rb') as fh:
