@@ -34,6 +34,10 @@ def ga_client():
         if r.status_code != 200:
             print('GA error', r.status_code, r.text[:300]); return None
         return r.json()
+    def meta():
+        return requests.get(f'https://analyticsdata.googleapis.com/v1beta/properties/{PROP}/metadata',
+                            headers={'Authorization': 'Bearer ' + c.token}, timeout=60).json()
+    run.meta = meta
     return run
 
 def rows(res, nd):
@@ -52,6 +56,11 @@ EVS = ['quiz_start', 'quiz_finish', 'quiz_quit', 'group_create', 'group_join', '
 def fetch():
     run = ga_client()
     D = {}
+    try:
+        from google.oauth2 import service_account
+        md = run.meta()
+        print('CUSTOM', [x['apiName'] for x in md.get('dimensions', []) if x['apiName'].startswith('custom')])
+    except Exception as e: print('meta err', e)
     t = rows(run({'dateRanges': [Y, P], 'metrics': [{'name': n} for n in ('activeUsers', 'newUsers', 'sessions', 'userEngagementDuration')]}), 1)
     D['tot'] = {d[0]: m for d, m in t}
     t = rows(run({'dateRanges': [{'startDate': '12daysAgo' if TODAY else '13daysAgo', 'endDate': 'today' if TODAY else 'yesterday'}], 'dimensions': [{'name': 'date'}],
