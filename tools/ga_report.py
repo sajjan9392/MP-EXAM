@@ -87,7 +87,39 @@ def fetch():
     t = rows(run({'dateRanges': [Y], 'dimensions': [{'name': 'appVersion'}], 'metrics': [{'name': 'activeUsers'}],
                   'orderBys': [{'metric': {'metricName': 'activeUsers'}, 'desc': True}], 'limit': 4}), 1)
     D['ver'] = [(d[0], m[0]) for d, m in t]
+    if not D['exam']:
+        try: D['exam'], D['exsrc'] = lb_exams(), 'lb'
+        except Exception as e: print('lb err', e)
     return D
+
+EXNAME = {'MPPSC': 'MPPSC', 'MPSFS': 'MPSFS', 'Police_Constable': 'पुलिस आरक्षक', 'SI': 'SI', 'ASI': 'ASI',
+          'Group_2_SG4': 'समूह-2 उप-समूह 4', 'Group_4': 'समूह-4', 'Jail_Prahari': 'जेल प्रहरी', 'Van_Rakshak': 'वनरक्षक',
+          'Home_Guard': 'होमगार्ड', 'MP': 'सामान्य'}
+def lb_exams():
+    """लीडरबोर्ड से: इस सप्ताह किस परीक्षा के कितने छात्र रोज़ का क्विज़ दे रहे हैं (सभी वर्ज़न)।"""
+    from google.oauth2 import service_account
+    from google.auth.transport.requests import Request
+    import collections
+    sa = json.loads(os.environ['SA'])
+    c = service_account.Credentials.from_service_account_info(sa, scopes=['https://www.googleapis.com/auth/datastore']); c.refresh(Request())
+    Hd = {'Authorization': 'Bearer ' + c.token}
+    B = f"https://firestore.googleapis.com/v1/projects/{sa['project_id']}/databases/(default)/documents"
+    ist = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=5, minutes=30)
+    day = ist.date() - datetime.timedelta(days=0 if TODAY else 1)
+    wk = (day - datetime.timedelta(days=day.weekday())).isoformat()
+    cnt = collections.Counter(); tok = None; boards = []
+    while True:
+        r = requests.get(f'{B}/lb', headers=Hd, params={'pageSize': 300, 'showMissing': 'true', 'mask.fieldPaths': 'x', **({'pageToken': tok} if tok else {})}).json()
+        boards += [d['name'].split('/')[-1] for d in r.get('documents', [])]; tok = r.get('nextPageToken')
+        if not tok: break
+    for b in boards:
+        if not b.startswith('D-' + wk + '-'): continue
+        ex = b[13:]; tok = None
+        while True:
+            r = requests.get(f'{B}/lb/{b}/u', headers=Hd, params={'pageSize': 300, 'mask.fieldPaths': 'pts', **({'pageToken': tok} if tok else {})}).json()
+            cnt[EXNAME.get(ex, ex.replace('_', ' '))] += len(r.get('documents', [])); tok = r.get('nextPageToken')
+            if not tok: break
+    return [(k, v) for k, v in cnt.most_common(6) if v]
 
 def mock():
     import random
@@ -192,7 +224,7 @@ def render(D):
 <section class="card"><h2>पिछले 14 दिन <span class="lg"><i class="sa"></i>सक्रिय <i class="sn"></i>नए</span></h2>{chart(D['days'])}</section>
 <div class="two">
  <section class="card"><h2>कौनसा टेस्ट कितना चला</h2>{bars(D['mode'], 'var(--a)', lambda k: MODES.get(k, k), fin_extra)}</section>
- <section class="card"><h2>टॉप परीक्षाएँ</h2>{bars(D['exam'][:6], 'var(--b)')}</section>
+ <section class="card"><h2>टॉप परीक्षाएँ{' <small>(इस सप्ताह, लीडरबोर्ड से)</small>' if D.get('exsrc') else ''}</h2>{bars(D['exam'][:6], 'var(--b)')}</section>
 </div>
 <div class="two">
  <section class="card"><h2>ऐप में कहाँ समय गया <small>(स्क्रीन खुलने की संख्या)</small></h2>{bars(D['scr'], 'var(--c)', lambda k: SCREENS.get(k, k))}</section>

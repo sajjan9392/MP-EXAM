@@ -2,6 +2,8 @@
 # Secrets: FCM_SERVICE_ACCOUNT (GA property में Viewer), TELEGRAM_BOT_TOKEN
 name: Analytics report
 on:
+  schedule:
+    - cron: '35 2 * * *'   # रोज़ 08:05 IST
   workflow_dispatch:
     inputs:
       day: { description: 'yesterday या today', required: false, default: 'yesterday' }
@@ -20,7 +22,7 @@ jobs:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_ADMIN: ${{ vars.TG_ADMIN || '1064062172' }}
           GA_PROPERTY: '569791289'
-          DAY: ${{ github.event.inputs.day }}
+          DAY: ${{ github.event.inputs.day || 'yesterday' }}
         run: |
           pip install -q google-auth requests playwright
           python3 tools/ga_report.py
