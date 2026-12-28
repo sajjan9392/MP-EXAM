@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "files": {
-  "qpatch.json": "b3d2327df6ba",
+  "qpatch.json": "b3e5a128647f",
   "ca-2026-11.json": "11f91093bce3",
-  "ca-2026-12.json": "c2d211c192f3",
-  "ca-index.json": "592019ebdec3"
+  "ca-2026-12.json": "4b6e43020715",
+  "ca-index.json": "34498d415e92"
  },
  "imgs": [
   "P12804.webp",
