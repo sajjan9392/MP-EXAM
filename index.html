@@ -540,6 +540,28 @@ svg.i{display:block;flex-shrink:0}
 .tt-only{margin:14px 16px 0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--amber) 12%,var(--bg2));color:var(--fg2);font-size:13px;line-height:1.55}
 .xp-h{margin:18px 16px 0;font-size:15px;font-weight:700}
 .xp-h small{display:block;font-weight:500;font-size:12px;color:var(--fg3);margin-top:2px}
+.ex-new{position:absolute;left:12px;top:10px;z-index:2;background:#FFD54A;color:#7A2E00;font-size:10.5px;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.18);animation:exNew 1.6s ease-in-out infinite}
+@keyframes exNew{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.ex-new2{display:inline-block;background:#E11D48;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px;padding:1px 7px;border-radius:7px;vertical-align:2px}
+.tt-new{margin:12px 16px 0;padding:12px 14px;display:flex;align-items:center;gap:10px;border:1.5px solid #FBBF24 !important;background:linear-gradient(90deg,#FFF8E1,var(--bg2)) !important}
+[data-theme=dark] .tt-new{background:linear-gradient(90deg,#3a2e0a,var(--bg2)) !important}
+.ei-new{border-left:4px solid #F59E0B}
+.upd-o{position:fixed;inset:0;z-index:99990;display:flex;font-family:var(--deva)}
+.upd-o.soft{background:rgba(10,15,30,.55);align-items:flex-end}
+.upd-o .sh{background:var(--bg2);width:100%;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center}
+.upd-o .uic{width:74px;height:74px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(145deg,#1f3c88,#132a63);color:#e9c97a;font-size:36px;box-shadow:0 0 0 5px #e9c97a55}
+.upd-o h3{font-size:21px;margin-bottom:6px;color:var(--fg)}.upd-o p{color:var(--fg2);font-size:14.5px;line-height:1.55}
+.upd-o ul{text-align:left;margin:14px 6px;padding:12px 14px 12px 30px;background:var(--bg3);border:1px solid var(--border);border-radius:14px;font-size:14px;color:var(--fg);line-height:1.8}
+.upd-o .b1{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16.5px;font-weight:800;background:#1f3c88;color:#fff;margin-top:6px;text-decoration:none}
+.upd-o .b2{display:block;width:100%;border:0;background:none;color:var(--fg3);font-size:15px;padding:12px 0 0}
+.upd-o.hard{background:linear-gradient(170deg,#1f3c88 0%,#132a63 60%,#0d1d47 100%);align-items:center;justify-content:center;padding:26px}
+.upd-o.hard .sh{background:none;color:#fff}.upd-o.hard .uic{width:96px;height:96px;font-size:46px;background:#e9c97a;color:#1f3c88;box-shadow:0 0 0 8px #e9c97a33}
+.upd-o.hard h3{color:#fff;font-size:24px}.upd-o.hard p{color:#c9d3ea}.upd-o.hard ul{background:#ffffff14;border-color:#ffffff22;color:#fff}.upd-o.hard .b1{background:#e9c97a;color:#1f3c88}
+.upd-o .vv{font-size:12.5px;margin-top:14px;opacity:.75}
+.join{margin:12px 16px 0;padding:14px}.join .jh{font-size:15px;font-weight:800;color:var(--fg)}.join .js{font-size:12.5px;color:var(--fg3);margin:2px 0 10px}
+.join .jr{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.join a{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 8px;color:#fff;font-weight:800;font-size:14.5px;text-decoration:none}
+.join .t{background:#229ED9}.join .y{background:#E62117}
 </style>
 </head>
 <body>
@@ -648,6 +670,7 @@ svg.i{display:block;flex-shrink:0}
 <div id="testtype" class="screen">
   <div class="hdr"><button class="hdr-back" onclick="goBack()" aria-label="वापस"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><div class="eic" id="tt-ic"></div><div class="hdr-txt"><div class="hdr-sub" id="tt-sub">परीक्षा</div><div class="hdr-title" id="tt-title">MPPSC</div></div></div>
   <div class="scroll-body">
+    <div id="tt-new"></div>
     <div class="card tt" id="tt-topic" onclick="go('topics')"><div class="li-ic" style="color:#2563EB"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></div><div class="li-main"><div class="tt-t">Topic-wise Test</div><div class="tt-d">विषय → टॉपिक → सबटॉपिक चुनकर test</div></div><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--fg3)" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
     <div class="tt-only" id="tt-only" hidden>इस परीक्षा में विषय विशेष के प्रश्न आते हैं, इसलिए यहाँ केवल पुराने प्रश्नपत्र दिए गए हैं।</div>
     <div class="card tt" id="tt-full" onclick="startFullTest()"><div class="li-ic" style="color:#137A3B"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"/></svg></div><div class="li-main"><div class="tt-t">Full Length Test</div><div class="tt-d">असली exam pattern • तय प्रश्न व समय</div></div><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--fg3)" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></div>
@@ -1700,6 +1723,7 @@ function finishQuiz(){
   let c=0,w=0,s=0; const wrongQ=[];
   L.forEach((q,i)=>{ if(NOANS(q)) return; const a=state.answers[i]; if(a>=0){ if(a===q.ans) c++; else { w++; wrongQ.push(q); } } else s++; });
   ana('quiz_finish',{mode:state.mode,exam:state.cur,n:total,pct:total?Math.round(c/total*100):0,skipped:s});
+  rateMaybe();
   state.correct=c; state.wrong=w; state.skip=s; state.lastWrong=wrongQ;
   const pct = total?Math.round((c/total)*100):0;
   const net = c - w*state.neg;
@@ -2584,7 +2608,17 @@ const _setExam=setExam; setExam=function(name){
 
 // ---- Exam INFO ----
 var EINFO=null, eiFilter=null;
-async function loadEInfo(){ if(EINFO) return EINFO; try{ const r=await fetch('examinfo.json'); EINFO=(await r.json()).exams||[]; }catch(e){ EINFO=[]; } return EINFO; }
+async function loadEInfo(){ if(EINFO) return EINFO;
+  let L=null, lv=null; try{ lv=JSON.parse(localStorage.getItem('ps_einfo')||'null'); }catch(e){}
+  try{ const r=await fetch('examinfo.json'); L=await r.json(); }catch(e){}
+  if(lv&&lv.exams&&(!L||String(lv.updated||'')>=String(L.updated||''))) L=lv;   // newer notification from the daily live update
+  EINFO=(L&&L.exams)||[]; return EINFO; }
+async function eiLiveRefresh(){ try{ const d=await liveFetch('examinfo.json'); if(d&&d.exams){ const old=localStorage.getItem('ps_einfo'); const nw=JSON.stringify(d); if(old!==nw){ localStorage.setItem('ps_einfo',nw); EINFO=null; await loadEInfo(); markNewTiles(); } } }catch(e){} }
+function eiIsNew(e){ return !!(e&&e.new_until&&e.new_until>=isoLocal()); }
+function eiNewFor(k){ return (EINFO||[]).filter(e=>eiIsNew(e)&&(e.app||[]).includes(k)); }
+async function markNewTiles(){ await loadEInfo();
+  document.querySelectorAll('#exam-grid .ex-tile').forEach(t=>{ const k=(t.getAttribute('onclick')||'').replace(/^goExam\('|'\)$/g,''); const o=t.querySelector('.ex-new'); if(o) o.remove(); if(eiNewFor(k).length) t.insertAdjacentHTML('beforeend','<span class="ex-new">NEW</span>'); });
+  const b=document.getElementById('tt-new'); if(b){ const n=eiNewFor(state.cur||''); b.innerHTML=n.length?n.map(e=>`<div class="card tt-new" onclick="openEI('${e.id}')"><span class="ex-new2">NEW</span><div style="flex:1;min-width:0"><div style="font-weight:800">📢 ${escH(eiTitle(e))}</div><div style="font-size:12.5px;color:var(--fg3);margin-top:2px">${escH(((e.dates||[]).find(r=>/आवेदन|application/i.test(r[0]))||['',''])[1])}</div></div>${ic(CHEV_D,18,'var(--fg3)',2.4)}</div>`).join(''):''; } }
 function eiDate(d){ const m=String(d||'').match(/(\d+)-(\d+)-(\d+)/); return m ? +(m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0')) : 0; }
 function eiTitle(e){ return UI_LANG==='en' ? (e.name_en||e.title) : e.title; }
 async function renderExamInfoList(){
@@ -2593,7 +2627,7 @@ async function renderExamInfoList(){
   const items=(f?L.filter(e=>(e.app||[]).includes(f)):L).slice().sort((a,b)=>eiDate(b.date)-eiDate(a.date));
   document.getElementById('ei-filter').innerHTML = f ? `<div class="ca-filters no-tr"><div class="ca-chip active">${escH(exNameL(f))}</div><div class="ca-chip" onclick="eiFilter=null;renderExamInfoList()">${Lx('सभी अधिसूचनाएँ','All notifications')}</div></div>` : '';
   box.classList.add('no-tr');
-  box.innerHTML = items.map(e=>`<div class="li ei-li" onclick="openEI('${e.id}')"><div class="li-main"><div class="li-t">${escH(eiTitle(e))}</div><div class="li-s">${Lx('नियम पुस्तिका दिनांक','Rulebook date')}: ${escH(e.date||'—')}${e.nq&&/\d/.test(e.nq)?' • '+escH(String(e.nq).slice(0,40))+Lx(' प्रश्न',' questions'):''}</div>${(e.app||[]).length?`<div class="ei-tags">${e.app.map(k=>`<span class="badge b-blue">${escH(exNameL(k))}</span>`).join('')}</div>`:''}</div>${ic(CHEV_D,18,'var(--fg3)',2.4)}</div>`).join('')
+  box.innerHTML = items.map(e=>`<div class="li ei-li" onclick="openEI('${e.id}')"><div class="li-main"><div class="li-t">${escH(eiTitle(e))}${eiIsNew(e)?' <span class="ex-new2">NEW</span>':''}</div><div class="li-s">${Lx('नियम पुस्तिका दिनांक','Rulebook date')}: ${escH(e.date||'—')}${e.nq&&/\d/.test(e.nq)?' • '+escH(String(e.nq).slice(0,40))+Lx(' प्रश्न',' questions'):''}</div>${(e.app||[]).length?`<div class="ei-tags">${e.app.map(k=>`<span class="badge b-blue">${escH(exNameL(k))}</span>`).join('')}</div>`:''}</div>${ic(CHEV_D,18,'var(--fg3)',2.4)}</div>`).join('')
     + (f ? '' : `<div class="li" style="cursor:default"><div class="li-main"><div class="li-t">MPPSC / MPSFS</div><div class="li-s">${Lx('⏳ जानकारी जल्द जोड़ी जाएगी','⏳ Information coming soon')}</div></div></div>`);
 }
 async function openExamInfoFor(k){
@@ -2613,10 +2647,11 @@ async function openEI(id){
   const go_=(e.app||[]).filter(exOf).map(k=>`<button class="btn btn-dark" style="margin-top:8px" onclick="goExam('${k}')">${escH(exNameL(k))} — ${Lx('टेस्ट दें →','take a test →')}</button>`).join('');
   document.getElementById('ei-body').innerHTML=`<div class="no-tr">
     <div class="ei-sec"><h4>${escH(eiTitle(e))}</h4>${UI_LANG==='en'?'':`<div style="font-size:12.5px;color:var(--fg3);line-height:1.5">${escH(e.name)}</div>`}</div>
+    ${(e.dates||[]).length?`<div class="ei-sec ei-new"><h4>📢 ${Lx('महत्वपूर्ण तिथियाँ व पद','Key dates & posts')}</h4>${e.dates.map(([k,v])=>row(k,v)).join('')}</div>`:''}
     <div class="ei-sec"><h4>${Lx('परीक्षा पैटर्न व अंकन','Exam pattern & marking')}</h4>${basic.map(([k,v])=>row(k,v)).join('')}</div>
     ${(e.rules||[]).length?`<div class="ei-sec"><h4>${Lx('पात्रता, शारीरिक मापदंड व अन्य नियम','Eligibility, physical standards & other rules')}</h4>${e.rules.map(([k,v])=>row(k,v)).join('')}</div>`:''}
     ${sylH?`<div class="ei-sec"><h4>${Lx('सिलेबस (पाठ्यक्रम)','Syllabus')}</h4>${sylH}</div>`:''}
-    <div class="ei-go">${go_}</div>
+    <div class="ei-go">${go_}${e.link?`<a class="btn btn-line" style="margin-top:8px;text-decoration:none;display:block;text-align:center" href="${escH(e.link)}" target="_blank" rel="noopener">🌐 ${Lx('आधिकारिक वेबसाइट','Official website')} — ${escH(e.link.replace(/^https?:\/\//,''))}</a>`:''}</div>
     <div class="ei-disc">ℹ️ ${Lx('यह जानकारी','This information is from')} ${escH(e.body||'MPESB')} ${Lx('की नवीनतम अधिसूचना / नियम पुस्तिका','latest notification / rulebook')}${e.date?` (${Lx('दिनांक','dated')} ${escH(e.date)})`:''} ${Lx('से ली गई है। किसी भी अंतर की स्थिति में मूल अधिसूचना ही मान्य होगी — आवेदन से पहले esb.mp.gov.in पर अवश्य देखें।','. In case of any difference the original notification prevails — check esb.mp.gov.in before applying.')}</div>
   </div>`;
   go('examinfo');
@@ -3364,6 +3399,53 @@ function startRevision(){
 (window.DATA_READY||Promise.resolve()).then(()=>{ setTimeout(()=>{ try{ anaUser(); }catch(e){} try{ siSplitAsk(); }catch(e){} if(navigator.onLine) gFlush(); gRemSchedule(); },5000); });
 window.addEventListener('online',()=>gFlush());
 
+
+// ===== build 113: नई अधिसूचना (NEW), अपडेट-जाँच, हमसे जुड़ें, रेटिंग =====
+const JOIN={tg:'https://t.me/PARIKSHASARTHIMPEXAMSPREP', yt:''};
+const PLAY_URL='https://play.google.com/store/apps/details?id=in.mpexam.app';
+(function(){
+  const _ag=arrangeGrid; arrangeGrid=function(){ const r=_ag.apply(this,arguments); try{ markNewTiles(); }catch(e){} return r; };
+  const _se=setExam; setExam=function(){ const r=_se.apply(this,arguments); try{ markNewTiles(); }catch(e){} return r; };
+  setTimeout(()=>{ markNewTiles(); eiLiveRefresh(); },1200);
+  // हमसे जुड़ें — प्रोफ़ाइल → सेटिंग में
+  const _rd=refreshDash; refreshDash=function(){ const r=_rd.apply(this,arguments); try{ joinCard(); }catch(e){} return r; };
+})();
+function joinCard(){
+  const a=document.getElementById('prof-rows2'); if(!a||(!JOIN.tg&&!JOIN.yt)) return;
+  let j=document.getElementById('join-card'); if(!j){ a.insertAdjacentHTML('afterend','<div class="card join" id="join-card"></div>'); j=document.getElementById('join-card'); }
+  const TG='<svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="12" fill="#fff"/><path d="M5.5 11.6l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-3 5.4-4.9c.2-.2 0-.3-.3-.1l-6.7 4.2-2.9-.9c-.6-.2-.6-.6.3-.7z" fill="#229ED9"/></svg>';
+  const YT='<svg viewBox="0 0 24 24" width="24" height="22"><rect x="1" y="4" width="22" height="16" rx="5" fill="#fff"/><path d="M10 8.5v7l6-3.5z" fill="#E62117"/></svg>';
+  j.innerHTML=`<div class="jh">${Lx('हमसे जुड़ें','Join us')}</div><div class="js">${Lx('रोज़ क्विज़, करंट अफेयर्स और नई भर्तियों की सूचना','Daily quiz, current affairs and new recruitment alerts')}</div><div class="jr">${JOIN.tg?`<a class="t" href="${JOIN.tg}" target="_blank" rel="noopener" onclick="ana('join_click',{to:'telegram'})">${TG} Telegram</a>`:''}${JOIN.yt?`<a class="y" href="${JOIN.yt}" target="_blank" rel="noopener" onclick="ana('join_click',{to:'youtube'})">${YT} YouTube</a>`:''}</div>`;
+}
+// अपडेट-जाँच: live/appver.json → {soft, hard, notes_hi[], notes_en[]} (build नंबर)
+async function updCheck(){
+  try{
+    const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App; if(!A||!(Capacitor.isNativePlatform&&Capacitor.isNativePlatform())) return;
+    const info=await A.getInfo(); const b=parseInt(info.build,10)||0; if(!b) return;
+    const v=await liveFetch('appver.json'); const hard=+v.hard||0, soft=+v.soft||0;
+    if(b<hard) return updShow('hard',v,info.version);
+    if(b<soft){ let k=''; try{ k=localStorage.getItem('ps_upd_later')||''; }catch(e){} if(k!==soft+'|'+isoLocal()) updShow('soft',v,info.version); }
+  }catch(e){}
+}
+function updShow(type,v,cur){
+  if(document.querySelector('.upd-o')) return;
+  const notes=(UI_LANG==='en'?v.notes_en:v.notes_hi)||[];
+  const h=`<div class="upd-o ${type}"><div class="sh"><div class="uic">⬆</div><h3>${type==='hard'?Lx('अपडेट ज़रूरी है','Update required'):Lx('नया वर्ज़न आ गया है','New version available')}</h3><p>${type==='hard'?Lx('आपका वर्ज़न पुराना हो गया है। आगे जारी रखने के लिए ऐप अपडेट करें — आपकी प्रगति सुरक्षित रहेगी।','Your version is out of date. Update the app to continue — your progress stays safe.'):Lx('बेहतर अनुभव के लिए परीक्षा सारथी अपडेट करें।','Update Pariksha Sarthi for the best experience.')}</p>${notes.length?`<ul>${notes.map(n=>`<li>${escH(n)}</li>`).join('')}</ul>`:''}<a class="b1" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="ana('update_click',{type:'${type}'})">▶ ${type==='hard'?Lx('अभी अपडेट करें','Update now'):Lx('Play Store से अपडेट करें','Update from Play Store')}</a>${type==='soft'?`<button class="b2" onclick="updLater(${+v.soft||0})">${Lx('बाद में','Later')}</button>`:`<div class="vv">${Lx('आपका वर्ज़न','Your version')} ${escH(cur||'')}</div>`}</div></div>`;
+  document.body.insertAdjacentHTML('beforeend',h); ana('update_shown',{type});
+  if(type==='hard'){ try{ const A=Capacitor.Plugins.App; A.addListener('backButton',()=>{ try{ A.exitApp(); }catch(e){} }); }catch(e){} }
+}
+function updLater(soft){ try{ localStorage.setItem('ps_upd_later',soft+'|'+isoLocal()); }catch(e){} const o=document.querySelector('.upd-o.soft'); if(o) o.remove(); ana('update_later',{}); }
+setTimeout(updCheck,2500);
+document.addEventListener('resume',()=>setTimeout(updCheck,800));
+// रेटिंग: पहला टेस्ट पूरा होने पर Play Store की रेटिंग विंडो; न दी हो तो 10वें टेस्ट पर एक बार और
+function rateMaybe(){
+  try{
+    let n=0, asked=0; try{ n=(+localStorage.getItem('ps_fin')||0)+1; asked=+localStorage.getItem('ps_rate_ask')||0; localStorage.setItem('ps_fin',n); }catch(e){}
+    if(!((n===1&&asked===0)||(n===10&&asked<2))) return;
+    const R=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.InAppReview; if(!R) return;
+    setTimeout(()=>{ R.requestReview().then(()=>{ try{ localStorage.setItem('ps_rate_ask',asked+1); }catch(e){} ana('rate_prompt',{n}); }).catch(()=>{}); },1800);
+  }catch(e){}
+}
 </script>
 </body>
 </html>

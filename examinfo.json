@@ -1,6 +1,148 @@
 {
- "updated": "2026-11-12",
+ "updated": "2026-12-30",
  "exams": [
+  {
+   "id": "E18",
+   "title": "MPPSC राज्य सेवा परीक्षा 2027",
+   "name": "राज्य सेवा परीक्षा 2027 — विज्ञापन क्रमांक 15/2026, दिनांक 24.12.2026",
+   "name_en": "MPPSC State Service Exam 2027",
+   "body": "मध्यप्रदेश लोक सेवा आयोग, इन्दौर (MPPSC)",
+   "posts": "कुल 361 पद (18 पद-प्रकार) — डिप्टी कलेक्टर 13, DSP 22, नायब तहसीलदार 117, आबकारी उप निरीक्षक 37, सहकारी निरीक्षक 37, वाणिज्यिक कर निरीक्षक 24 आदि",
+   "medium": "OMR आधारित वस्तुनिष्ठ (प्रारंभिक) • लिखित विवरणात्मक (मुख्य)",
+   "stages": "3 चरण: प्रारंभिक परीक्षा → मुख्य परीक्षा → साक्षात्कार",
+   "nq": "",
+   "duration": "प्रश्न पत्र-1 सामान्य अध्ययन: सुबह 10:30–12:30 • प्रश्न पत्र-2 सामान्य अभिरुचि परीक्षण: दोपहर 2:45–4:45",
+   "negative": "हाँ — प्रारंभिक परीक्षा में ऋणात्मक मूल्यांकन (Negative Marking) किया जाएगा",
+   "date": "24-12-2026",
+   "new_until": "2027-02-07",
+   "link": "https://mppsc.mp.gov.in",
+   "app": [
+    "MPPSC"
+   ],
+   "rules": [
+    [
+     "आवेदन शुल्क",
+     "अनारक्षित / अन्य राज्य: ₹500 • MP के SC, ST, OBC, EWS व दिव्यांग: ₹250 • पोर्टल शुल्क ₹40 अलग"
+    ],
+    [
+     "आयु सीमा (01.01.2027 को)",
+     "गैर वर्दीधारी पद: 21–40 वर्ष • वर्दीधारी पद: 21–33 वर्ष • छूट हेतु परिशिष्ट-I देखें"
+    ],
+    [
+     "शैक्षणिक योग्यता",
+     "किसी मान्य विश्वविद्यालय से स्नातक; अंतिम वर्ष वाले प्रारंभिक परीक्षा दे सकते हैं"
+    ],
+    [
+     "शारीरिक मापदंड (वर्दीधारी पद)",
+     "पुरुष: ऊँचाई 168 सेमी, सीना 84/89 सेमी • महिला: ऊँचाई 155 सेमी"
+    ],
+    [
+     "परीक्षा केंद्र",
+     "MP निवासी: अपना गृह जिला • अन्य राज्य: आयोग तय करेगा"
+    ],
+    [
+     "आवेदन कहाँ",
+     "www.mponline.gov.in या mppsc.mp.gov.in"
+    ],
+    [
+     "परीक्षा योजना व पाठ्यक्रम",
+     "आयोग की वेबसाइट पर इस विज्ञापन के साथ प्रकाशित — mppsc.mp.gov.in"
+    ]
+   ],
+   "syllabus": [],
+   "en": {
+    "title": "MPPSC State Service Exam 2027",
+    "name": "State Service Exam 2027 — Advt. No. 15/2026 dated 24.12.2026",
+    "body": "Madhya Pradesh Public Service Commission, Indore (MPPSC)",
+    "posts": "361 posts in total (18 post types) — Deputy Collector 13, DSP 22, Naib Tehsildar 117, Excise Sub-Inspector 37, Cooperative Inspector 37, Commercial Tax Inspector 24, etc.",
+    "medium": "OMR objective (Prelims) • written descriptive (Mains)",
+    "stages": "3 stages: Prelims → Mains → Interview",
+    "duration": "Paper-1 General Studies: 10:30–12:30 • Paper-2 General Aptitude Test: 2:45–4:45",
+    "negative": "Yes — negative marking will apply in the Prelims",
+    "rules": [
+     [
+      "Fee",
+      "Unreserved / other states: ₹500 • MP SC, ST, OBC, EWS & PwD: ₹250 • portal fee ₹40 extra"
+     ],
+     [
+      "Age limit (on 01.01.2027)",
+      "Non-uniformed posts: 21–40 years • uniformed posts: 21–33 years • relaxations in Appendix-I"
+     ],
+     [
+      "Qualification",
+      "Graduate from a recognised university; final-year students may take the Prelims"
+     ],
+     [
+      "Physical standards (uniformed posts)",
+      "Men: height 168 cm, chest 84/89 cm • Women: height 155 cm"
+     ],
+     [
+      "Exam centre",
+      "MP residents: home district • other states: as decided by the Commission"
+     ],
+     [
+      "Where to apply",
+      "www.mponline.gov.in or mppsc.mp.gov.in"
+     ],
+     [
+      "Scheme & syllabus",
+      "Published with this advertisement on mppsc.mp.gov.in"
+     ]
+    ],
+    "dates": [
+     [
+      "Posts",
+      "361 posts in total (18 post types) — Deputy Collector 13, DSP 22, Naib Tehsildar 117, Excise Sub-Inspector 37, Cooperative Inspector 37, Commercial Tax Inspector 24, etc."
+     ],
+     [
+      "Online application",
+      "26.12.2026 to 08.01.2027 (till midnight)"
+     ],
+     [
+      "With late fee",
+      "09.01.2027 to 12.01.2027 — late fee ₹3000"
+     ],
+     [
+      "Corrections",
+      "28.12.2026 to 13.01.2027 — ₹50 per correction (name cannot be changed)"
+     ],
+     [
+      "Admit card",
+      "28.01.2027"
+     ],
+     [
+      "Prelims exam",
+      "07.02.2027 (Sunday)"
+     ]
+    ]
+   },
+   "dates": [
+    [
+     "पद",
+     "कुल 361 पद (18 पद-प्रकार) — डिप्टी कलेक्टर 13, DSP 22, नायब तहसीलदार 117, आबकारी उप निरीक्षक 37, सहकारी निरीक्षक 37, वाणिज्यिक कर निरीक्षक 24 आदि"
+    ],
+    [
+     "ऑनलाइन आवेदन",
+     "26.12.2026 से 08.01.2027 (रात 12 बजे तक)"
+    ],
+    [
+     "विलंब शुल्क सहित",
+     "09.01.2027 से 12.01.2027 — विलंब शुल्क ₹3000"
+    ],
+    [
+     "त्रुटि सुधार",
+     "28.12.2026 से 13.01.2027 — ₹50 प्रति त्रुटि (नाम में सुधार नहीं)"
+    ],
+    [
+     "प्रवेश-पत्र",
+     "28.01.2027"
+    ],
+    [
+     "प्रारंभिक परीक्षा",
+     "07.02.2027 (रविवार)"
+    ]
+   ]
+  },
   {
    "id": "E01",
    "title": "पुलिस आरक्षक (चालक) भर्ती 2026",
