@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "exams": [
   {
    "id": "E18",
@@ -142,6 +142,172 @@
      "07.02.2027 (रविवार)"
     ]
    ]
+  },
+  {
+   "id": "E19",
+   "title": "MPPSC राज्य वन सेवा परीक्षा 2027",
+   "name": "राज्य वन सेवा परीक्षा 2027 — विज्ञापन क्रमांक 16/2026, दिनांक 24.12.2026",
+   "name_en": "MPPSC State Forest Service Exam 2027",
+   "body": "मध्यप्रदेश लोक सेवा आयोग, इन्दौर (MPPSC) — मध्यप्रदेश शासन वन विभाग",
+   "medium": "OMR आधारित वस्तुनिष्ठ — प्रारंभिक व मुख्य दोनों",
+   "stages": "5 चरण: राज्य सेवा प्रारंभिक परीक्षा 2027 → राज्य वन सेवा मुख्य परीक्षा → साक्षात्कार → शारीरिक मापदंड व क्षमता परीक्षण → स्वास्थ्य परीक्षण",
+   "nq": "",
+   "duration": "प्रश्न पत्र-1 सामान्य अध्ययन: सुबह 10:30–12:30 • प्रश्न पत्र-2 सामान्य अभिरुचि परीक्षण: दोपहर 2:45–4:45",
+   "negative": "हाँ — प्रारंभिक और मुख्य दोनों परीक्षाओं में ऋणात्मक मूल्यांकन (Negative Marking)",
+   "qualifying": "प्रारंभिक के दोनों प्रश्न पत्रों में न्यूनतम 40% (अनारक्षित) • 30% (SC, ST, OBC, EWS)। वन सेवा की मेरिट दोनों प्रश्न पत्रों के अंकों के योग से बनेगी",
+   "date": "24-12-2026",
+   "new_until": "2027-02-07",
+   "link": "https://mppsc.mp.gov.in",
+   "app": [
+    "MPSFS"
+   ],
+   "dates": [
+    [
+     "पद",
+     "कुल 36 पद — सहायक वन संरक्षक (ACF) 2 (UR 1, ST 1) • वन क्षेत्रपाल (Ranger) 34 (UR 7, SC 9, ST 12, OBC 2, EWS 4)"
+    ],
+    [
+     "प्रारंभिक परीक्षा",
+     "07.02.2027 (रविवार) — राज्य सेवा परीक्षा 2027 के साथ संयुक्त"
+    ],
+    [
+     "ऑनलाइन आवेदन",
+     "26.12.2026 से 08.01.2027 (रात 12 बजे तक)"
+    ],
+    [
+     "विलंब शुल्क सहित",
+     "09.01.2027 से 12.01.2027 — विलंब शुल्क ₹3000"
+    ],
+    [
+     "त्रुटि सुधार",
+     "28.12.2026 से 13.01.2027 (ऑनलाइन)"
+    ],
+    [
+     "प्रवेश-पत्र",
+     "28.01.2027"
+    ]
+   ],
+   "rules": [
+    [
+     "शैक्षणिक योग्यता",
+     "विज्ञान / इंजीनियरिंग / तकनीकी की किसी भी शाखा में स्नातक उपाधि"
+    ],
+    [
+     "आयु सीमा (01.01.2027 को)",
+     "सहायक वन संरक्षक: 21–40 वर्ष • वन क्षेत्रपाल: 21–33 वर्ष • अन्य छूट: राज्य सेवा परीक्षा 2027 का परिशिष्ट-1"
+    ],
+    [
+     "वेतनमान",
+     "सहायक वन संरक्षक: ₹56,100–1,77,500 • वन क्षेत्रपाल: ₹9300–34800 + 3600 ग्रेड पे"
+    ],
+    [
+     "ऊँचाई",
+     "पुरुष 163 सेमी, महिला 150 सेमी • अनुसूचित जनजाति: पुरुष 152, महिला 145 सेमी"
+    ],
+    [
+     "सीना",
+     "पुरुष 79 सेमी (फुलाकर 84) • महिला 74 सेमी (फुलाकर 79) — न्यूनतम फुलाव 5 सेमी"
+    ],
+    [
+     "पैदल चाल",
+     "पुरुष: 25 किमी, 4 घंटे में • महिला: 14 किमी, 4 घंटे में"
+    ],
+    [
+     "विशेष",
+     "वन क्षेत्रपाल पद पर केवल मध्यप्रदेश के मूल निवासी SC व ST अभ्यर्थी विचारित होंगे • चयन के बाद 2 वर्ष प्रशिक्षण अनिवार्य"
+    ],
+    [
+     "मुख्य परीक्षा",
+     "एक प्रश्न पत्र, दो खंड (अ व ब), वस्तुनिष्ठ OMR • प्रारंभिक से कुल पदों के 20 गुना अभ्यर्थी"
+    ],
+    [
+     "आवेदन कहाँ",
+     "www.mponline.gov.in या mppsc.mp.gov.in"
+    ],
+    [
+     "शुल्क व परीक्षा योजना",
+     "विज्ञापन के परिशिष्ट-03 व आयोग की वेबसाइट mppsc.mp.gov.in पर"
+    ]
+   ],
+   "syllabus": [],
+   "en": {
+    "title": "MPPSC State Forest Service Exam 2027",
+    "name": "State Forest Service Exam 2027 — Advt. No. 16/2026 dated 24.12.2026",
+    "body": "Madhya Pradesh Public Service Commission, Indore (MPPSC) — MP Forest Department",
+    "medium": "OMR objective — both Prelims and Mains",
+    "stages": "5 stages: State Service Prelims 2027 → State Forest Service Mains → Interview → physical standards & fitness test → medical test",
+    "duration": "Paper-1 General Studies: 10:30–12:30 • Paper-2 General Aptitude Test: 2:45–4:45",
+    "negative": "Yes — negative marking in both Prelims and Mains",
+    "qualifying": "Minimum 40% (unreserved) / 30% (SC, ST, OBC, EWS) in each Prelims paper; forest service merit uses the total of both papers",
+    "dates": [
+     [
+      "Posts",
+      "36 posts — Assistant Conservator of Forest (ACF) 2 (UR 1, ST 1) • Forest Ranger 34 (UR 7, SC 9, ST 12, OBC 2, EWS 4)"
+     ],
+     [
+      "Prelims exam",
+      "07.02.2027 (Sunday) — combined with State Service Exam 2027"
+     ],
+     [
+      "Online application",
+      "26.12.2026 to 08.01.2027 (till midnight)"
+     ],
+     [
+      "With late fee",
+      "09.01.2027 to 12.01.2027 — late fee ₹3000"
+     ],
+     [
+      "Corrections",
+      "28.12.2026 to 13.01.2027 (online)"
+     ],
+     [
+      "Admit card",
+      "28.01.2027"
+     ]
+    ],
+    "rules": [
+     [
+      "Qualification",
+      "Graduate in any branch of science / engineering / technology"
+     ],
+     [
+      "Age limit (on 01.01.2027)",
+      "ACF: 21–40 years • Forest Ranger: 21–33 years • other relaxations: Appendix-1 of State Service Exam 2027"
+     ],
+     [
+      "Pay scale",
+      "ACF: ₹56,100–1,77,500 • Forest Ranger: ₹9300–34800 + 3600 grade pay"
+     ],
+     [
+      "Height",
+      "Men 163 cm, women 150 cm • Scheduled Tribes: men 152, women 145 cm"
+     ],
+     [
+      "Chest",
+      "Men 79 cm (84 expanded) • women 74 cm (79 expanded) — minimum expansion 5 cm"
+     ],
+     [
+      "Walk test",
+      "Men: 25 km in 4 hours • women: 14 km in 4 hours"
+     ],
+     [
+      "Note",
+      "Forest Ranger posts are open only to MP-domicile SC and ST candidates • 2-year training after selection"
+     ],
+     [
+      "Mains",
+      "One paper with two sections (A and B), objective OMR • 20× the posts qualify from Prelims"
+     ],
+     [
+      "Where to apply",
+      "www.mponline.gov.in or mppsc.mp.gov.in"
+     ],
+     [
+      "Fee & scheme",
+      "Appendix-03 of the advertisement and mppsc.mp.gov.in"
+     ]
+    ]
+   }
   },
   {
    "id": "E01",
