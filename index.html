@@ -562,6 +562,7 @@ svg.i{display:block;flex-shrink:0}
 .join .jr{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .join a{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:11px 8px;color:#fff;font-weight:800;font-size:14.5px;text-decoration:none}
 .join .t{background:#229ED9}.join .y{background:#E62117}
+.lb-ex{color:var(--blue,#2563eb);font-weight:700}
 </style>
 </head>
 <body>
@@ -1525,7 +1526,27 @@ function launchQuiz(count, minutes){
 
 // ===== DAILY / WRONG / BOOKMARK tests =====
 function seededRng(str){ let h=1779033703^str.length; for(let i=0;i<str.length;i++){ h=Math.imul(h^str.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return function(){ h=Math.imul(h^h>>>16,2246822507); h=Math.imul(h^h>>>13,3266489909); h^=h>>>16; return (h>>>0)/4294967296; }; }
+// आज का क्विज़ — सभी परीक्षाओं के लिए एक ही: रोज़ वही 10 प्रश्न, साझा लीडरबोर्ड
+const COMMON_DAILY=[[['ca'],5],[['mp'],2],[['hist','geo'],1],[['polity','eco'],1],[['sci','env'],1]];
 function startDaily(day){
+  const d=loadStorage(); const dk=(typeof day==='string'&&day)||isoLocal();
+  const base=QUESTIONS.filter(q=>q.opts && q.opts.length>=2 && !pyqOnly(q));
+  const rnd=seededRng((dk===isoLocal()?todayS():new Date(dk+'T00:00:00').toDateString())+'|COMMON');
+  const m0=dk.slice(0,7), pd=new Date(dk+'T00:00:00'); pd.setDate(0); const m1=isoLocal(pd).slice(0,7);
+  let caRecent=uniqQ(base.filter(q=>q.sub==='ca'&&(q.m===m0||q.m===m1))).sort((a,b)=>qid(a)<qid(b)?-1:1);
+  if(caRecent.length<10) caRecent=uniqQ(base.filter(q=>q.sub==='ca')).sort((a,b)=>qid(a)<qid(b)?-1:1);
+  const by={}; uniqQ(base).sort((a,b)=>qid(a)<qid(b)?-1:1).forEach(q=>{ (by[q.sub]=by[q.sub]||[]).push(q); }); by.ca=caRecent;
+  const out=[];
+  COMMON_DAILY.forEach(([subs,n])=>{ const av=subs.filter(k=>by[k]&&by[k].length); let g=0;
+    while(n>0 && av.length && g++<200){ const a=by[av[Math.floor(rnd()*av.length)]]; const q=a[Math.floor(rnd()*a.length)]; if(!out.includes(q)){ out.push(q); n--; } } });
+  if(out.length<10){ const keys=Object.keys(by).sort(); let g=0; while(out.length<10 && g<300){ const a=by[keys[g%keys.length]]; if(a&&a.length){ const q=a[Math.floor(rnd()*a.length)]; if(!out.includes(q)) out.push(q); } g++; } }
+  if(!out.length){ toast('प्रश्न लोड हो रहे हैं…'); return; }
+  const ex=dailyExam(d);
+  state.mode='daily'; state.cur=ex||'MP'; state.dailyDate=dk;
+  try{ const o=lbLocal(); o.dq[dk]=1; lbSave(o); }catch(e){}
+  beginQuiz(out, 10);
+}
+function startDailyOld(day){
   const d=loadStorage(); const ex=dailyExam(d); const dk=(typeof day==='string'&&day)||isoLocal();
   const subs=new Set(ex?examSubs(ex):[]); const mix=ex?dailyMix(ex):null;
   if(mix) mix.forEach(m=>m[0].forEach(k=>subs.add(k)));
@@ -2378,7 +2399,7 @@ function lbMonday(off){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.get
 function lbWk(){ return isoLocal(lbMonday(0)); }
 function lbSlug(s){ return String(s||'MP').replace(/[^A-Za-z0-9]+/g,'_').slice(0,24)||'MP'; }
 function lbExam(){ return dailyExam()||'MP'; }
-function lbBoardAt(t,off){ const w=isoLocal(lbMonday(off)); return t==='ca' ? 'C-'+w : 'D-'+w+'-'+lbSlug(lbExam()); }
+function lbBoardAt(t,off){ const w=isoLocal(lbMonday(off)); return t==='ca' ? 'C-'+w : 'D-'+w+'-ALL'; }
 const LB_WIN={};
 async function lbWinData(t,db){
   const id=lbBoardAt(t,-1);
@@ -2410,7 +2431,7 @@ async function homeWinner(){
     c={key,t,w:w.slice(0,3).map(z=>({n:z.n,dist:z.dist,pts:z.pts}))}; try{ localStorage.setItem('ps_lbwin2',JSON.stringify(c)); }catch(e){} show(c);
   }catch(e){ console.log('homewin',e); }
 }
-function lbBoard(t){ return t==='ca' ? 'C-'+lbWk() : 'D-'+lbWk()+'-'+lbSlug(lbExam()); }
+function lbBoard(t){ return t==='ca' ? 'C-'+lbWk() : 'D-'+lbWk()+'-ALL'; }
 function lbLocal(){ let o={}; try{ o=JSON.parse(localStorage.getItem('ps_lb')||'{}'); }catch(e){} if(o.wk!==lbWk()){ o={prof:o.prof,topic:o.topic,wk:lbWk(),daily:{},dq:{},ca:null}; } return o; }
 function lbSave(o){ try{ localStorage.setItem('ps_lb',JSON.stringify(o)); }catch(e){} }
 function lbLoadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('load '+src)); document.head.appendChild(s); }); }
@@ -2433,7 +2454,8 @@ async function lbPush(t){
     const {auth,db}=await lbInit();
     const doc={n:o.prof.n.slice(0,30), dist:o.prof.dist.slice(0,30), pts, up:firebase.firestore.FieldValue.serverTimestamp()};
     if(t!=='ca') doc.d=o.daily;
-    await db.collection('lb').doc(lbBoard(t)).collection('u').doc(auth.currentUser.uid).set(doc);
+    const ref=db.collection('lb').doc(lbBoard(t)).collection('u').doc(auth.currentUser.uid);
+    try{ await ref.set(Object.assign({ex:exName(lbExam()).slice(0,30)},doc)); }catch(e1){ await ref.set(doc); }   // ex = छात्र की परीक्षा (नियम न माने तो बिना ex)
     o.sent=o.sent||{}; o.sent[t]=pts; lbSave(o);
   }catch(e){ console.log('lb push',e); }
 }
@@ -2478,7 +2500,7 @@ async function renderLeader(){
   if(t==='daily'){
     const days=Object.keys(o.daily||{}).length, sum=Object.values(o.daily||{}).reduce((a,b)=>a+b,0);
     html+=`<div class="lb-mine"><div><b>${sum}</b> अंक • ${days}/7 दिन</div></div>
-      <div class="lb-note no-tr">${EN?`First attempt of each day's quiz counts (${exName(lbExam())}).`:`हर दिन के क्विज़ का पहला प्रयास जुड़ता है (${exName(lbExam())})।`}</div>`;
+      <div class="lb-note no-tr">${EN?`One quiz for all exams — same 10 questions for everyone each day (50% current affairs). First attempt counts.`:`सभी परीक्षाओं का एक ही क्विज़ — रोज़ सबको वही 10 प्रश्न (आधे करंट अफेयर्स)। हर दिन का पहला प्रयास जुड़ता है।`}</div>`;
     const past=Object.keys(o.dq||{}).sort().reverse();
     if(past.length) html+=`<div class="lb-h" style="margin:12px 16px 6px">इस सप्ताह के क्विज़</div><div class="lb-days">${past.map(k=>`<button class="ca-chip" onclick="startDaily('${k}')">${lbShort(new Date(k+'T00:00:00'))} • ${o.daily[k]!=null?o.daily[k]+'/10':'–'}</button>`).join('')}</div>`;
   } else {
@@ -2498,7 +2520,7 @@ async function renderLeader(){
     if(!rows.length){ list.innerHTML='<div class="lb-note" style="padding:14px">इस सप्ताह अभी कोई स्कोर नहीं — पहले बनें! 🏆</div>'; return; }
     let rank=0,prev=null; list.innerHTML=rows.map((r,i)=>{ if(r.pts!==prev){ rank=i+1; prev=r.pts; }
       const medal=rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':rank;
-      return `<div class="lb-row${r.id===me?' me':''}"><div class="lb-rk">${medal}</div><div class="lb-nm"><b>${lbEsc(showName(r.n))}</b><small>${lbEsc(r.dist)}</small></div><div class="lb-pt">${r.pts}</div></div>`; }).join('')
+      return `<div class="lb-row${r.id===me?' me':''}"><div class="lb-rk">${medal}</div><div class="lb-nm"><b>${lbEsc(showName(r.n))}</b><small>${lbEsc(r.dist)}${r.ex?` • <span class="lb-ex">${lbEsc(r.ex)}</span>`:''}</small></div><div class="lb-pt">${r.pts}</div></div>`; }).join('')
       + (rows.some(r=>r.id===me)?'':'<div class="lb-note" style="padding:10px 14px">आप अभी Top 100 में नहीं हैं — रोज़ क्विज़ दें।</div>');
   }catch(e){ console.log('lb',e); list.innerHTML='<div class="lb-note" style="padding:14px">⚠️ लीडर बोर्ड अभी लोड नहीं हुआ। थोड़ी देर बाद कोशिश करें।</div>'; }
 }
