@@ -74,4 +74,4 @@ O['groups'] = {'groups': gr, 'members': gm}
 rp = 0
 for _ in docs('reports', 'x'): rp += 1
 O['reports'] = rp
-print('DETAIL', json.dumps(O, ensure_ascii=False))
+import base64; print('DETAIL', base64.b64encode(json.dumps(O, ensure_ascii=False).encode()).decode())
