@@ -1,0 +1,10 @@
+name: Analytics detail
+on: { workflow_dispatch: { inputs: { start: { default: '2026-12-14' }, end: { default: 'yesterday' } } } }
+jobs:
+  detail:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q google-auth requests && python3 tools/ga_detail.py
+        env: { SA: '${{ secrets.FCM_SERVICE_ACCOUNT }}', GA_PROPERTY: '569791289', START: '${{ github.event.inputs.start }}', END: '${{ github.event.inputs.end }}' }
