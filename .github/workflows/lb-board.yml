@@ -1,0 +1,10 @@
+name: Leaderboard all exams
+on: { workflow_dispatch: }
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q google-auth requests && python3 tools/lb_board.py
+        env: { SA: '${{ secrets.FCM_SERVICE_ACCOUNT }}' }
